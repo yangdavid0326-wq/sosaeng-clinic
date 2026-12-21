@@ -154,11 +154,11 @@ export default function Home() {
                                 <div className="grid grid-cols-2 gap-x-10 gap-y-6 flex-grow max-w-md">
                                     <div className="space-y-2">
                                         <p className="text-xs font-bold text-primary uppercase tracking-wider">Weekday</p>
-                                        <p className="text-xl font-bold">09:30 - 18:00</p>
+                                        <p className="text-xl font-bold">09:30 - 19:00</p>
                                     </div>
                                     <div className="space-y-2">
                                         <p className="text-xs font-bold text-accent uppercase tracking-wider">Saturday</p>
-                                        <p className="text-xl font-bold">09:30 - 14:00</p>
+                                        <p className="text-xl font-bold">09:30 - 13:00</p>
                                     </div>
                                     <div className="space-y-2">
                                         <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Lunch</p>

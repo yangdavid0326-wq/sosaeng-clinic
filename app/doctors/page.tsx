@@ -145,11 +145,11 @@ export default function DoctorsPage() {
                         <div className="grid grid-cols-2 gap-4">
                             <div>
                                 <p className="font-medium mb-1">평일</p>
-                                <p className="text-sm text-muted-foreground">09:30 - 18:00</p>
+                                <p className="text-sm text-muted-foreground">09:30 - 19:00</p>
                             </div>
                             <div>
                                 <p className="font-medium mb-1">토요일</p>
-                                <p className="text-sm text-muted-foreground">09:30 - 14:00</p>
+                                <p className="text-sm text-muted-foreground">09:30 - 13:00</p>
                             </div>
                             <div>
                                 <p className="font-medium mb-1">일요일</p>

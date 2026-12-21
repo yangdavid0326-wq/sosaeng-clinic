@@ -119,8 +119,8 @@ export const KNOWLEDGE_BASE = {
  */
 export const CLINIC_INFO = {
     hours: {
-        weekday: "09:00 - 18:00",
-        saturday: "09:00 - 14:00",
+        weekday: "09:30 - 19:00",
+        saturday: "09:30 - 13:00",
         closed: "일요일, 공휴일"
     },
     address: "전북특별자치도 군산시 수송북로 7 (현대아파트 사거리 인근)",
