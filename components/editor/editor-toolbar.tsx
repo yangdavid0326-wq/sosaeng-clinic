@@ -6,13 +6,16 @@ import {
     AlignRight,
     Bold,
     Highlighter,
+    ImagePlus,
     Italic,
     List,
     ListOrdered,
+    Loader2,
     RemoveFormatting,
     Strikethrough,
     Underline,
 } from "lucide-react";
+import { useRef } from "react";
 
 export const FONT_FAMILY_OPTIONS = [
     { label: "기본 고딕", value: "inherit" },
@@ -44,9 +47,20 @@ export const PRESET_COLORS = [
 interface EditorToolbarProps {
     onCommand: (command: string, value?: string) => void;
     onApplyStyle: (styleProp: "fontSize" | "fontFamily", value: string) => void;
+    onImageSelect: (file: File) => void;
+    onBeforeImageOpen: () => void;
+    isUploadingImage?: boolean;
 }
 
-export function EditorToolbar({ onCommand, onApplyStyle }: EditorToolbarProps) {
+export function EditorToolbar({
+    onCommand,
+    onApplyStyle,
+    onImageSelect,
+    onBeforeImageOpen,
+    isUploadingImage = false,
+}: EditorToolbarProps) {
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
     const preventFocusLoss = (e: React.MouseEvent) => {
         e.preventDefault();
     };
@@ -235,6 +249,46 @@ export function EditorToolbar({ onCommand, onApplyStyle }: EditorToolbarProps) {
                 className={btnClass}
             >
                 <RemoveFormatting className="h-4 w-4" />
+            </button>
+
+            <div className="w-px h-5 bg-gray-300 mx-0.5" />
+
+            {/* 본문 이미지 삽입 */}
+            <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                        onImageSelect(file);
+                    }
+                    e.target.value = "";
+                }}
+            />
+            <button
+                type="button"
+                title="본문 이미지 삽입"
+                disabled={isUploadingImage}
+                onMouseDown={preventFocusLoss}
+                onClick={() => {
+                    onBeforeImageOpen();
+                    fileInputRef.current?.click();
+                }}
+                className="h-8 px-2.5 inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-white text-xs font-semibold text-primary hover:bg-primary/5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+                {isUploadingImage ? (
+                    <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <span>업로드 중...</span>
+                    </>
+                ) : (
+                    <>
+                        <ImagePlus className="h-3.5 w-3.5" />
+                        <span>이미지 삽입</span>
+                    </>
+                )}
             </button>
         </div>
     );
