@@ -8,6 +8,7 @@ import { DoctorIntroSection } from "@/components/doctor-intro-section";
 import { ColumnSection } from "@/components/column/column-section";
 import { FAQSection } from "@/components/sections/faq-section";
 import { Footer } from "@/components/layout/footer";
+import { ClinicGuideLinks } from "@/components/fees/clinic-guide-links";
 import Image from "next/image";
 
 export default function Home() {
@@ -76,6 +77,9 @@ export default function Home() {
                         </div>
                     </div>
                 </section>
+
+                {/* 진료비 / 제증명 안내 바로가기 */}
+                <ClinicGuideLinks />
 
                 {/* AI 상담창 - 화이트 배경 */}
                 <section className="bg-white py-16 md:py-20">
