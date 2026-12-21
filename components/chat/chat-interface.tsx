@@ -4,27 +4,20 @@ import { useChat } from 'ai/react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Send, Loader2 } from "lucide-react";
-import { replaceForbiddenWords } from "@/lib/content-filter";
+import { Send, Loader2, AlertCircle } from "lucide-react";
 
 /**
  * AI 채팅 인터페이스
  * Vercel AI SDK의 useChat 훅 사용
  */
 export function ChatInterface() {
-    const { messages, input, handleInputChange, handleSubmit, isLoading } = useChat({
+    const { messages, input, handleInputChange, handleSubmit, isLoading, error } = useChat({
         api: '/api/chat',
     });
 
-    // 금칙어 필터링을 적용한 제출
-    const handleFilteredSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleChatSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        const filteredInput = replaceForbiddenWords(input);
-
-        if (filteredInput !== input) {
-            alert('일부 표현이 의료법에 위배될 수 있어 수정되었습니다.');
-        }
-
+        if (!input.trim() || isLoading) return;
         handleSubmit(e);
     };
 
@@ -77,11 +70,20 @@ export function ChatInterface() {
                         </Card>
                     </div>
                 )}
+
+                {error && (
+                    <div className="flex justify-start">
+                        <Card className="max-w-[80%] p-3 bg-red-50 text-red-700 border-red-100 flex items-start gap-2 text-sm">
+                            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                            <span>일시적인 오류로 답변을 불러오지 못했습니다. 잠시 후 다시 시도하거나 전화(063-467-7510)로 문의해 주세요.</span>
+                        </Card>
+                    </div>
+                )}
             </div>
 
             {/* 입력창 */}
             <div className="p-4 border-t">
-                <form onSubmit={handleFilteredSubmit} className="flex gap-2">
+                <form onSubmit={handleChatSubmit} className="flex gap-2">
                     <Input
                         value={input}
                         onChange={handleInputChange}

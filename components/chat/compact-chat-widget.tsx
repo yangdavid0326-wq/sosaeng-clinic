@@ -4,8 +4,7 @@ import { useChat } from 'ai/react';
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Send, Loader2, ChevronDown, ChevronUp, X } from "lucide-react";
-import { replaceForbiddenWords } from "@/lib/content-filter";
+import { Send, Loader2, ChevronDown, ChevronUp, X, AlertCircle } from "lucide-react";
 
 import Image from "next/image";
 
@@ -18,7 +17,7 @@ export function CompactChatWidget() {
     const inputRef = useRef<HTMLInputElement>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
-    const { messages, input, handleInputChange, handleSubmit, isLoading } = useChat({
+    const { messages, input, handleInputChange, handleSubmit, isLoading, error } = useChat({
         api: '/api/chat',
     });
 
@@ -38,17 +37,9 @@ export function CompactChatWidget() {
         }
     }, [messages, isMinimized]);
 
-    const handleFilteredSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleChatSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-
-
-
-        const filteredInput = replaceForbiddenWords(input);
-
-        if (filteredInput !== input) {
-            alert('일부 표현이 의료법에 위배될 수 있어 수정되었습니다.');
-        }
-
+        if (!input.trim() || isLoading) return;
         handleSubmit(e);
     };
 
@@ -208,6 +199,14 @@ export function CompactChatWidget() {
                                         </div>
                                     </div>
                                 )}
+                                {error && (
+                                    <div className="flex justify-start">
+                                        <div className="max-w-[85%] px-4 py-3 bg-red-50 text-red-700 rounded-2xl border border-red-100 flex items-start gap-2 text-sm">
+                                            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                                            <span>일시적인 오류로 답변을 불러오지 못했습니다. 잠시 후 다시 시도하거나 전화(063-467-7510)로 문의해 주세요.</span>
+                                        </div>
+                                    </div>
+                                )}
                                 <div ref={messagesEndRef} />
                             </div>
                         </div>
@@ -215,7 +214,7 @@ export function CompactChatWidget() {
 
                     {/* 입력창 */}
                     <div className="p-6 border-t border-gray-50 bg-white relative z-20">
-                        <form onSubmit={handleFilteredSubmit} className="flex gap-3">
+                        <form onSubmit={handleChatSubmit} className="flex gap-3">
                             <Input
                                 ref={inputRef}
                                 value={input}
