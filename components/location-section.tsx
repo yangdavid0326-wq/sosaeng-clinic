@@ -41,16 +41,17 @@ export function LocationSection() {
 
             <div className="relative w-full aspect-[16/11] md:aspect-video rounded-2xl overflow-hidden border-0 shadow-card bg-gray-50">
 
-                {/* 네이버 지도 Iframe */}
+                {/* 지도 Iframe (구글 지도 임베드 - 네이버 X-Frame-Options 차단 우회) */}
                 <div className="absolute top-0 left-0 bottom-0 right-0 md:right-[480px]">
                     <iframe
-                        src="https://map.naver.com/p/entry/place/13266589?c=15.00,0,0,0,dh"
+                        src="https://maps.google.com/maps?q=%EC%A0%84%EB%B6%81%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84%20%EA%B5%B0%EC%82%B0%EC%8B%9C%20%EC%88%98%EC%86%A1%EB%B6%81%EB%A1%9C%207%20%EC%86%8C%EC%83%9D%ED%95%9C%EC%9D%98%EC%9B%90&t=&z=17&ie=UTF8&iwloc=&output=embed"
                         width="100%"
                         height="100%"
                         style={{ border: 0 }}
                         allowFullScreen
                         loading="lazy"
-                        title="Sosaeng Map"
+                        referrerPolicy="no-referrer-when-downgrade"
+                        title="소생한의원 위치 지도"
                     ></iframe>
                 </div>
 
