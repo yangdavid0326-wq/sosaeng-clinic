@@ -111,7 +111,7 @@ export default function LocationPage() {
                     <CardContent>
                         <div className="relative w-full aspect-video rounded-lg overflow-hidden border-0 bg-gray-50">
                             <iframe
-                                src="https://maps.google.com/maps?q=%EC%A0%84%EB%B6%81%ED%8A%B9%EB%B3%84%EC%9E%90%EC%B9%98%EB%8F%84%20%EA%B5%B0%EC%82%B0%EC%8B%9C%20%EC%88%98%EC%86%A1%EB%B6%81%EB%A1%9C%207%20%EC%86%8C%EC%83%9D%ED%95%9C%EC%9D%98%EC%9B%90&t=&z=17&ie=UTF8&iwloc=&output=embed"
+                                src="https://maps.google.com/maps?q=%EC%86%8C%EC%83%9D%ED%95%9C%EC%9D%98%EC%9B%90%20%EA%B5%B0%EC%82%B0%EC%8B%9C%20%EC%88%98%EC%86%A1%EB%B6%81%EB%A1%9C&ll=35.9671289,126.7152123&z=17&ie=UTF8&iwloc=&output=embed"
                                 width="100%"
                                 height="100%"
                                 style={{ border: 0 }}

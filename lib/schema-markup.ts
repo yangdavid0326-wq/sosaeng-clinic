@@ -23,8 +23,8 @@ export function getSchemaMarkup() {
         },
         "geo": {
             "@type": "GeoCoordinates",
-            "latitude": "35.9678",
-            "longitude": "126.7119"
+            "latitude": "35.9671289",
+            "longitude": "126.7152123"
         },
         "openingHoursSpecification": [
             {
