@@ -8,6 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getBlogPostingSchema } from "@/lib/schema-markup";
 import { ChevronLeft, Calendar, User } from "lucide-react";
+import { ColumnContent } from "@/components/column/column-content";
 
 interface Props {
     params: { slug: string };
@@ -145,13 +146,7 @@ export default async function ColumnDetailPage({ params }: Props) {
                     )}
 
                     {/* 본문 */}
-                    <div className="prose prose-lg max-w-none text-gray-700 leading-relaxed space-y-6">
-                        {post.content?.split('\n').map((line: string, i: number) => (
-                            <p key={i} className={line.trim() === "" ? "h-4" : ""}>
-                                {line}
-                            </p>
-                        ))}
-                    </div>
+                    <ColumnContent content={post.content} />
 
                     {/* 푸터 영역 (태그 등) */}
                     <div className="pt-10 border-t border-gray-100 flex justify-center">

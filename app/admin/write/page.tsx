@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChevronLeft, Save, Loader2, Upload, X, ImageIcon } from "lucide-react";
 import Link from "next/link";
 import { processImage } from "@/lib/image-utils";
+import { RichTextEditor } from "@/components/editor/rich-text-editor";
 
 const CATEGORIES = ["초음파 진단", "사상체질", "다이어트", "추나 요법", "교통사고", "한약"];
 
@@ -313,12 +314,11 @@ function WriteForm() {
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-sm font-medium">내용 (이미지 업로드 기능은 추후 확장 예정)</label>
-                        <Textarea
-                            rows={15}
+                        <label className="text-sm font-medium">내용 (글씨체 · 크기 · 굵기 · 색상 · 정렬 조절 가능)</label>
+                        <RichTextEditor
                             value={formData.content}
-                            onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                            placeholder="본문 내용을 입력하세요"
+                            onChange={(html) => setFormData((prev) => ({ ...prev, content: html }))}
+                            placeholder="본문 내용을 입력하세요. 글씨를 드래그한 뒤 상단 버튼으로 크기·굵기·색상·글자체를 바꿀 수 있습니다."
                         />
                     </div>
 
