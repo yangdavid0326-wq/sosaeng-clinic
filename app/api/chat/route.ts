@@ -1,6 +1,7 @@
 import { OpenAIStream, StreamingTextResponse } from 'ai';
 import OpenAI from 'openai';
 import { buildClinicSystemPrompt } from '@/lib/chat/clinic-prompt';
+import { getRelevantColumnContext } from '@/lib/chat/column-search';
 
 // API 설정 배열 (우선순위 순서)
 const API_CONFIGS = [
@@ -71,7 +72,14 @@ export async function POST(req: Request) {
             );
         }
 
-        const systemPrompt = buildClinicSystemPrompt();
+        const lastUserMessage = [...sanitizedMessages]
+            .reverse()
+            .find((msg) => msg.role === 'user');
+        const columnContext = lastUserMessage
+            ? await getRelevantColumnContext(lastUserMessage.content)
+            : '';
+
+        const systemPrompt = buildClinicSystemPrompt(columnContext);
         let lastError: Error | null = null;
 
         for (const config of API_CONFIGS) {

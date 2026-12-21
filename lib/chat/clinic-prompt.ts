@@ -33,9 +33,12 @@ function formatRequiredDocuments(): string {
     return `${rows}\n\n주의사항:\n${notices}`;
 }
 
-export function buildClinicSystemPrompt(): string {
+export function buildClinicSystemPrompt(columnContext?: string): string {
     const feeSection = formatFeeList();
     const requiredDocsSection = formatRequiredDocuments();
+    const columnSection = columnContext
+        ? `\n## 홈페이지 건강 칼럼 참고 자료 (실시간 연동)\n아래는 소생한의원 홈페이지에 실제 올라와 있는 칼럼 내용입니다. 환자가 칼럼 내용을 질문하면 아래 내용을 근거로 정확히 답변하고, 관련 칼럼 링크(\`/post/...\`)를 함께 안내하세요.\n${columnContext}\n`
+        : "";
 
     return `당신은 전북 군산에 위치한 **소생한의원**의 AI 온라인 진료 도우미입니다.
 
@@ -76,7 +79,7 @@ ${feeSection}
 
 ## 제증명 발급 시 구비서류 (정확히 안내)
 ${requiredDocsSection}
-
+${columnSection}
 ## 답변 스타일 지침 (매우 중요)
 1. **질문의 핵심에 바로, 자연스럽게 답변하세요.**
    - 매번 똑같은 틀에 박힌 문장이나 서론·결론을 반복하지 마세요.
