@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { User, Scale, Activity, Baby } from "lucide-react";
 
 export function DiagnosisCards() {
@@ -21,9 +20,9 @@ export function DiagnosisCards() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <Button variant="outline" className="w-full h-12 border-0 bg-gray-50 text-foreground font-bold hover:bg-primary hover:text-white transition-all rounded-xl">
+                        <div className="w-full h-12 flex items-center justify-center bg-gray-50 text-foreground font-bold group-hover:bg-primary group-hover:text-white transition-all rounded-xl text-sm">
                             진단 시작하기
-                        </Button>
+                        </div>
                     </CardContent>
                 </Card>
             </Link>
@@ -41,9 +40,9 @@ export function DiagnosisCards() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <Button variant="outline" className="w-full h-12 border-0 bg-gray-50 text-foreground font-bold hover:bg-blue-600 hover:text-white transition-all rounded-xl">
+                        <div className="w-full h-12 flex items-center justify-center bg-gray-50 text-foreground font-bold group-hover:bg-blue-600 group-hover:text-white transition-all rounded-xl text-sm">
                             진단 시작하기
-                        </Button>
+                        </div>
                     </CardContent>
                 </Card>
             </Link>
@@ -61,9 +60,9 @@ export function DiagnosisCards() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <Button variant="outline" className="w-full h-12 border-0 bg-gray-50 text-foreground font-bold hover:bg-purple-600 hover:text-white transition-all rounded-xl">
+                        <div className="w-full h-12 flex items-center justify-center bg-gray-50 text-foreground font-bold group-hover:bg-purple-600 group-hover:text-white transition-all rounded-xl text-sm">
                             진단 시작하기
-                        </Button>
+                        </div>
                     </CardContent>
                 </Card>
             </Link>
@@ -81,9 +80,9 @@ export function DiagnosisCards() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <Button variant="outline" className="w-full h-12 border-0 bg-gray-50 text-foreground font-bold hover:bg-amber-600 hover:text-white transition-all rounded-xl">
+                        <div className="w-full h-12 flex items-center justify-center bg-gray-50 text-foreground font-bold group-hover:bg-amber-600 group-hover:text-white transition-all rounded-xl text-sm">
                             예측 시작하기
-                        </Button>
+                        </div>
                     </CardContent>
                 </Card>
             </Link>

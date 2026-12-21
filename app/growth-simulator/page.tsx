@@ -35,10 +35,13 @@ export default function GrowthSimulatorPage() {
     };
 
     const handleNext = () => {
-        if (step < 2) setStep(step + 1);
-        else {
+        if (step < 2) {
+            setStep(step + 1);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
             const mphResult = calculateMPH();
             setResult(mphResult);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     };
 
@@ -52,8 +55,9 @@ export default function GrowthSimulatorPage() {
             childWeight: '',
             dadHeight: '',
             momHeight: '',
-            constitution: '태음인'
+            constitution: ''
         });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     const handleReservation = () => {
@@ -64,6 +68,9 @@ export default function GrowthSimulatorPage() {
     const calculateBMI = () => {
         const height = parseFloat(data.childHeight) / 100; // cm to m
         const weight = parseFloat(data.childWeight);
+        if (!height || height <= 0 || !weight || weight <= 0) {
+            return { bmi: 0, status: 'normal' as const, color: '#22c55e', label: '-' };
+        }
         const bmi = weight / (height * height);
 
         // 소아청소년 BMI 기준 (간단화)
@@ -169,12 +176,14 @@ export default function GrowthSimulatorPage() {
                                                 <h3 className="font-bold text-foreground mb-1">비만 위험도</h3>
                                                 <p className="text-sm text-muted-foreground">체중 관리가 키 성장에 영향을 줍니다</p>
                                             </div>
-                                            <div className="text-center">
+                                            <div className="text-center shrink-0">
                                                 <div
-                                                    className="w-16 h-16 rounded-full flex items-center justify-center mb-2"
+                                                    className="w-20 h-20 rounded-full flex items-center justify-center mb-2"
                                                     style={{ backgroundColor: bmiData.color }}
                                                 >
-                                                    <span className="text-2xl font-black text-white">{bmiData.label}</span>
+                                                    <span className={`${bmiData.label.length >= 3 ? 'text-lg' : 'text-xl'} font-black text-white`}>
+                                                        {bmiData.label}
+                                                    </span>
                                                 </div>
                                                 <p className="text-xs text-muted-foreground">BMI: {bmiData.bmi}</p>
                                             </div>
@@ -225,8 +234,8 @@ export default function GrowthSimulatorPage() {
                             })()}
 
                             {/* 성장 예측 그래프 */}
-                            <div className="h-64 w-full">
-                                <ResponsiveContainer width="100%" height="100%">
+                            <div className="h-64 w-full min-w-0">
+                                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                                     <LineChart data={chartData}>
                                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
                                         <XAxis dataKey="name" axisLine={false} tickLine={false} />
@@ -331,48 +340,61 @@ export default function GrowthSimulatorPage() {
                         />
                     </div>
 
-                    <div className="p-8">
+                    <div className="p-5 sm:p-8">
                         {step === 0 && (
                             <div className="animate-in slide-in-from-right-10 duration-500">
                                 <div className="flex items-center gap-2 mb-6 text-primary">
                                     <Baby className="w-5 h-5" />
                                     <span className="text-sm font-bold tracking-widest uppercase">Step 1</span>
                                 </div>
-                                <h2 className="text-2xl font-bold mb-8 text-foreground">아이의 정보를 입력해 주세요</h2>
+                                <h2 className="text-xl sm:text-2xl font-bold mb-6 sm:mb-8 text-foreground">아이의 정보를 입력해 주세요</h2>
                                 <div className="space-y-4">
-                                    <div className="flex gap-2">
+                                    <div className="grid grid-cols-2 gap-2">
                                         <button
+                                            type="button"
                                             onClick={() => setData({ ...data, gender: 'boy' })}
-                                            className={`flex-1 py-4 rounded-xl border-2 font-medium transition-all ${data.gender === 'boy' ? 'border-primary bg-primary/10 text-primary' : 'border-gray-200 text-muted-foreground'}`}
+                                            className={`py-4 rounded-xl border-2 font-medium transition-all touch-manipulation ${data.gender === 'boy' ? 'border-primary bg-primary/10 text-primary' : 'border-gray-200 text-muted-foreground'}`}
                                         >
                                             남아
                                         </button>
                                         <button
+                                            type="button"
                                             onClick={() => setData({ ...data, gender: 'girl' })}
-                                            className={`flex-1 py-4 rounded-xl border-2 font-medium transition-all ${data.gender === 'girl' ? 'border-pink-500 bg-pink-50 text-pink-700' : 'border-gray-200 text-muted-foreground'}`}
+                                            className={`py-4 rounded-xl border-2 font-medium transition-all touch-manipulation ${data.gender === 'girl' ? 'border-pink-500 bg-pink-50 text-pink-700' : 'border-gray-200 text-muted-foreground'}`}
                                         >
                                             여아
                                         </button>
                                     </div>
                                     <input
                                         type="number"
+                                        inputMode="numeric"
+                                        min="1"
+                                        max="20"
                                         placeholder="현재 나이 (세)"
-                                        className="w-full p-4 bg-gray-50 rounded-xl outline-none focus:ring-2 ring-primary border border-gray-200"
+                                        className="w-full min-w-0 p-4 text-base bg-gray-50 rounded-xl outline-none focus:ring-2 ring-primary border border-gray-200"
                                         onChange={(e) => setData({ ...data, age: e.target.value })}
                                         value={data.age}
                                     />
-                                    <div className="flex gap-2">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <input
                                             type="number"
+                                            inputMode="decimal"
+                                            min="30"
+                                            max="220"
+                                            step="0.1"
                                             placeholder="현재 키(cm)"
-                                            className="flex-1 p-4 bg-gray-50 rounded-xl outline-none focus:ring-2 ring-primary border border-gray-200"
+                                            className="w-full min-w-0 p-4 text-base bg-gray-50 rounded-xl outline-none focus:ring-2 ring-primary border border-gray-200"
                                             onChange={(e) => setData({ ...data, childHeight: e.target.value })}
                                             value={data.childHeight}
                                         />
                                         <input
                                             type="number"
+                                            inputMode="decimal"
+                                            min="3"
+                                            max="150"
+                                            step="0.1"
                                             placeholder="현재 몸무게(kg)"
-                                            className="flex-1 p-4 bg-gray-50 rounded-xl outline-none focus:ring-2 ring-primary border border-gray-200"
+                                            className="w-full min-w-0 p-4 text-base bg-gray-50 rounded-xl outline-none focus:ring-2 ring-primary border border-gray-200"
                                             onChange={(e) => setData({ ...data, childWeight: e.target.value })}
                                             value={data.childWeight}
                                         />
@@ -387,19 +409,27 @@ export default function GrowthSimulatorPage() {
                                     <Users className="w-5 h-5" />
                                     <span className="text-sm font-bold tracking-widest uppercase">Step 2</span>
                                 </div>
-                                <h2 className="text-2xl font-bold mb-8 text-foreground">부모님의 키를 알려주세요</h2>
+                                <h2 className="text-xl sm:text-2xl font-bold mb-6 sm:mb-8 text-foreground">부모님의 키를 알려주세요</h2>
                                 <div className="space-y-4">
                                     <input
                                         type="number"
+                                        inputMode="decimal"
+                                        min="120"
+                                        max="230"
+                                        step="0.1"
                                         placeholder="아버지 키(cm)"
-                                        className="w-full p-4 bg-gray-50 rounded-xl outline-none focus:ring-2 ring-primary border border-gray-200"
+                                        className="w-full min-w-0 p-4 text-base bg-gray-50 rounded-xl outline-none focus:ring-2 ring-primary border border-gray-200"
                                         onChange={(e) => setData({ ...data, dadHeight: e.target.value })}
                                         value={data.dadHeight}
                                     />
                                     <input
                                         type="number"
+                                        inputMode="decimal"
+                                        min="120"
+                                        max="220"
+                                        step="0.1"
                                         placeholder="어머니 키(cm)"
-                                        className="w-full p-4 bg-gray-50 rounded-xl outline-none focus:ring-2 ring-primary border border-gray-200"
+                                        className="w-full min-w-0 p-4 text-base bg-gray-50 rounded-xl outline-none focus:ring-2 ring-primary border border-gray-200"
                                         onChange={(e) => setData({ ...data, momHeight: e.target.value })}
                                         value={data.momHeight}
                                     />
@@ -413,7 +443,7 @@ export default function GrowthSimulatorPage() {
                                     <Scale className="w-5 h-5" />
                                     <span className="text-sm font-bold tracking-widest uppercase">Step 3</span>
                                 </div>
-                                <h2 className="text-2xl font-bold mb-8 text-foreground">아이의 평소 체질은 어떤가요?</h2>
+                                <h2 className="text-xl sm:text-2xl font-bold mb-6 sm:mb-8 text-foreground">아이의 평소 체질은 어떤가요?</h2>
                                 <div className="grid grid-cols-1 gap-3">
                                     {[
                                         { type: '태음인', desc: '잘 먹고 덩치가 큼' },
@@ -423,11 +453,12 @@ export default function GrowthSimulatorPage() {
                                     ].map((item) => (
                                         <button
                                             key={item.type}
+                                            type="button"
                                             onClick={() => {
-                                                setData({ ...data, constitution: item.type });
+                                                setData((prev) => ({ ...prev, constitution: item.type }));
                                                 handleNext();
                                             }}
-                                            className="p-5 bg-gray-50 rounded-xl text-left hover:bg-primary/5 hover:border-primary border-2 border-transparent transition-all"
+                                            className="p-4 sm:p-5 bg-gray-50 rounded-xl text-left hover:bg-primary/5 hover:border-primary border-2 border-transparent transition-all touch-manipulation"
                                         >
                                             <span className="font-medium text-foreground">{item.type}</span>
                                             <span className="text-sm text-muted-foreground ml-2">({item.desc})</span>
