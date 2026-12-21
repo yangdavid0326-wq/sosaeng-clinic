@@ -129,7 +129,7 @@ export default function Home() {
                 </section>
 
                 {/* 건강 칼럼 - 화이트 배경 */}
-                <section className="bg-white py-16 md:py-24">
+                <section id="health-columns" className="bg-white py-16 md:py-24 scroll-mt-20">
                     <div className="container max-w-7xl mx-auto px-6 md:px-12">
                         <ColumnSection />
                     </div>
