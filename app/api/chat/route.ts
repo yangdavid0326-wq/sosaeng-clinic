@@ -3,25 +3,25 @@ import OpenAI from 'openai';
 import { buildClinicSystemPrompt } from '@/lib/chat/clinic-prompt';
 import { getRelevantColumnContext } from '@/lib/chat/column-search';
 
-// API 설정 배열 (우선순위 순서)
+// API 설정 배열 (우선순위 순서 - 실제 작동 확인된 모델)
 const API_CONFIGS = [
     {
-        name: 'OpenRouter',
+        name: 'OpenRouter (GPT-4o Mini)',
         apiKey: process.env.OPENROUTER_API_KEY,
         baseURL: 'https://openrouter.ai/api/v1',
         model: 'openai/gpt-4o-mini',
     },
     {
-        name: 'Groq',
+        name: 'Groq (GPT-OSS 120B)',
         apiKey: process.env.GROQ_API_KEY,
         baseURL: 'https://api.groq.com/openai/v1',
-        model: 'llama-3.3-70b-versatile',
+        model: 'openai/gpt-oss-120b',
     },
     {
-        name: 'Mistral',
-        apiKey: process.env.MISTRAL_API_KEY,
-        baseURL: 'https://api.mistral.ai/v1',
-        model: 'mistral-small-latest',
+        name: 'OpenRouter (Gemini 2.5 Flash Lite)',
+        apiKey: process.env.OPENROUTER_API_KEY,
+        baseURL: 'https://openrouter.ai/api/v1',
+        model: 'google/gemini-2.5-flash-lite',
     },
 ];
 

@@ -61,7 +61,7 @@ export default function GrowthSimulatorPage() {
     };
 
     const handleReservation = () => {
-        window.open('https://booking.naver.com/booking/13/bizes/1101279', '_blank');
+        window.open('https://booking.naver.com/booking/13/bizes/918828', '_blank');
     };
 
     // BMI 계산 및 비만 위험도 판정
