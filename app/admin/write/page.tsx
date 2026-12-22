@@ -11,6 +11,13 @@ import { ChevronLeft, Save, Loader2, Upload, X, ImageIcon } from "lucide-react";
 import Link from "next/link";
 import { processImage } from "@/lib/image-utils";
 import { RichTextEditor } from "@/components/editor/rich-text-editor";
+import { ColumnSeoFields } from "@/components/editor/column-seo-fields";
+import {
+    embedColumnSeoMeta,
+    emptyColumnSeoMeta,
+    extractColumnSeoMeta,
+    type ColumnSeoMeta,
+} from "@/lib/column-seo-meta";
 
 const CATEGORIES = ["초음파 진단", "사상체질", "다이어트", "추나 요법", "교통사고", "한약"];
 
@@ -33,6 +40,7 @@ function WriteForm() {
         meta_title: "",
         meta_description: "",
     });
+    const [seoMeta, setSeoMeta] = useState<ColumnSeoMeta>(emptyColumnSeoMeta());
 
     useEffect(() => {
         if (id) {
@@ -44,16 +52,18 @@ function WriteForm() {
                     .single();
 
                 if (data) {
+                    const { body, meta } = extractColumnSeoMeta(data.content);
                     setFormData({
                         title: data.title,
                         slug: data.slug || "",
                         category: data.category,
                         thumbnail_url: data.thumbnail_url || "",
                         image_alt: data.image_alt || "",
-                        content: data.content || "",
+                        content: body,
                         meta_title: data.meta_title || "",
                         meta_description: data.meta_description || "",
                     });
+                    setSeoMeta(meta);
                 }
                 setInitialLoading(false);
             }
@@ -67,6 +77,7 @@ function WriteForm() {
 
         const postData = {
             ...formData,
+            content: embedColumnSeoMeta(formData.content, seoMeta),
             updated_at: new Date().toISOString(),
         };
 
@@ -313,8 +324,10 @@ function WriteForm() {
                         </div>
                     </div>
 
+                    <ColumnSeoFields meta={seoMeta} onChange={setSeoMeta} />
+
                     <div className="space-y-2">
-                        <label className="text-sm font-medium">내용 (글씨체 · 크기 · 굵기 · 색상 · 정렬 조절 가능)</label>
+                        <label className="text-sm font-medium">내용 (소제목 · 글씨체 · 크기 · 굵기 · 색상 · 이미지 삽입 가능)</label>
                         <RichTextEditor
                             value={formData.content}
                             onChange={(html) => setFormData((prev) => ({ ...prev, content: html }))}

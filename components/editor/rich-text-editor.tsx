@@ -200,6 +200,8 @@ export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorP
                 }
                 className="min-h-[380px] max-h-[700px] overflow-y-auto p-5 text-base leading-relaxed text-gray-800 outline-none
                     [&:empty]:before:content-[attr(data-placeholder)] [&:empty]:before:text-gray-400 [&:empty]:before:pointer-events-none
+                    [&_h2]:text-2xl [&_h2]:font-black [&_h2]:text-foreground [&_h2]:mt-6 [&_h2]:mb-3
+                    [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-foreground [&_h3]:mt-5 [&_h3]:mb-2
                     [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-2
                     [&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-xl [&_img]:my-4 [&_img]:mx-auto [&_img]:block"
             />

@@ -70,6 +70,37 @@ export function EditorToolbar({
 
     return (
         <div className="flex flex-wrap items-center gap-1.5 p-2.5 border-b bg-gray-50 rounded-t-lg">
+            {/* 문단 구조 (AI 검색용 소제목) */}
+            <div className="flex items-center gap-0.5 rounded-md border border-gray-300 bg-white p-0.5" title="AI 검색 친화 소제목 구조">
+                <button
+                    type="button"
+                    title="소제목 (H2)"
+                    onMouseDown={preventFocusLoss}
+                    onClick={() => onCommand("formatBlock", "H2")}
+                    className="h-7 px-2 text-xs font-bold text-gray-800 rounded hover:bg-gray-200 transition-colors"
+                >
+                    H2
+                </button>
+                <button
+                    type="button"
+                    title="중소제목 (H3)"
+                    onMouseDown={preventFocusLoss}
+                    onClick={() => onCommand("formatBlock", "H3")}
+                    className="h-7 px-2 text-xs font-bold text-gray-700 rounded hover:bg-gray-200 transition-colors"
+                >
+                    H3
+                </button>
+                <button
+                    type="button"
+                    title="일반 본문 (P)"
+                    onMouseDown={preventFocusLoss}
+                    onClick={() => onCommand("formatBlock", "P")}
+                    className="h-7 px-2 text-xs text-gray-600 rounded hover:bg-gray-200 transition-colors"
+                >
+                    본문
+                </button>
+            </div>
+
             {/* 글자체 */}
             <select
                 aria-label="글자체 선택"

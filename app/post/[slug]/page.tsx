@@ -6,7 +6,8 @@ import { Footer } from "@/components/layout/footer";
 import { BottomTabBar } from "@/components/layout/bottom-tab-bar";
 import Image from "next/image";
 import Link from "next/link";
-import { getBlogPostingSchema } from "@/lib/schema-markup";
+import { getBlogPostingSchema, getFaqPageSchema } from "@/lib/schema-markup";
+import { extractColumnSeoMeta, stripHtmlToPlainText } from "@/lib/column-seo-meta";
 import { ChevronLeft, Calendar, User } from "lucide-react";
 import { ColumnContent } from "@/components/column/column-content";
 
@@ -87,14 +88,22 @@ export default async function ColumnDetailPage({ params }: Props) {
         notFound();
     }
 
+    const { body, meta: seoMeta } = extractColumnSeoMeta(post.content);
+    const plainDescription =
+        post.meta_description ||
+        seoMeta.summary ||
+        stripHtmlToPlainText(body).substring(0, 150);
+
     const blogSchema = getBlogPostingSchema({
         title: post.title,
         slug: post.slug,
-        description: post.meta_description || post.content?.substring(0, 150),
+        description: plainDescription,
         imageUrl: post.thumbnail_url,
+        keywords: seoMeta.keywords,
         datePublished: post.created_at,
         dateModified: post.updated_at,
     });
+    const faqSchema = getFaqPageSchema(seoMeta.faqs);
 
     return (
         <div className="min-h-screen bg-white pb-24">
@@ -102,6 +111,12 @@ export default async function ColumnDetailPage({ params }: Props) {
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }}
             />
+            {faqSchema && (
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+                />
+            )}
             <MobileHeader />
 
             <main className="container max-w-4xl mx-auto px-6 py-12 md:py-20">
@@ -146,7 +161,7 @@ export default async function ColumnDetailPage({ params }: Props) {
                     )}
 
                     {/* 본문 */}
-                    <ColumnContent content={post.content} />
+                    <ColumnContent content={body} meta={seoMeta} />
 
                     {/* 푸터 영역 (태그 등) */}
                     <div className="pt-10 border-t border-gray-100 flex justify-center">

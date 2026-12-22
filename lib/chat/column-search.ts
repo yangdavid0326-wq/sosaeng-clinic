@@ -1,3 +1,5 @@
+import { extractColumnSeoMeta, stripHtmlToPlainText } from "@/lib/column-seo-meta";
+
 export interface HealthColumnRecord {
     title: string;
     slug: string;
@@ -117,11 +119,13 @@ export async function getRelevantColumnContext(userQuery: string): Promise<strin
     const asksRecentColumns = /칼럼|글|포스팅|최근|목록|올라온/.test(userQuery);
 
     const scored = columns.map((col) => {
+        const { body, meta } = extractColumnSeoMeta(col.content);
         const titleLower = (col.title || "").toLowerCase();
         const categoryLower = (col.category || "").toLowerCase();
-        const descLower = (col.meta_description || "").toLowerCase();
-        const plainContent = stripHtml(col.content);
-        const contentLower = plainContent.toLowerCase();
+        const descLower = `${col.meta_description || ""} ${meta.summary} ${meta.keywords.join(" ")}`.toLowerCase();
+        const plainContent = stripHtmlToPlainText(body);
+        const faqText = meta.faqs.map((f) => `Q: ${f.question} A: ${f.answer}`).join(" ");
+        const contentLower = `${plainContent} ${faqText}`.toLowerCase();
 
         let score = 0;
         for (const kw of keywords) {
@@ -133,7 +137,7 @@ export async function getRelevantColumnContext(userQuery: string): Promise<strin
             }
         }
 
-        return { col, plainContent, score };
+        return { col, plainContent, meta, score };
     });
 
     const topMatches = scored
@@ -144,12 +148,17 @@ export async function getRelevantColumnContext(userQuery: string): Promise<strin
     const sections: string[] = [];
 
     if (topMatches.length > 0) {
-        const matchBlocks = topMatches.map(({ col, plainContent }) => {
+        const matchBlocks = topMatches.map(({ col, plainContent, meta }) => {
             const excerpt = buildExcerpt(plainContent, keywords);
             const category = col.category ? `[${col.category}] ` : "";
             const url = `/post/${col.slug}`;
-            const descLine = col.meta_description ? `요약: ${col.meta_description}\n` : "";
-            return `- ${category}${col.title}\n  링크: ${url}\n  ${descLine}  본문 발췌: ${excerpt}`;
+            const summaryText = meta.summary || col.meta_description || "";
+            const descLine = summaryText ? `핵심 요약: ${summaryText}\n  ` : "";
+            const faqLine =
+                meta.faqs.length > 0
+                    ? `FAQ: ${meta.faqs.map((f) => `Q.${f.question} → ${f.answer}`).join(" | ")}\n  `
+                    : "";
+            return `- ${category}${col.title}\n  링크: ${url}\n  ${descLine}${faqLine}본문 발췌: ${excerpt}`;
         });
         sections.push(`### 질문과 관련된 홈페이지 건강 칼럼\n${matchBlocks.join("\n\n")}`);
     }

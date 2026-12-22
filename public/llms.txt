@@ -1,0 +1,40 @@
+# 소생한의원 (Sosaeng Oriental Clinic)
+
+> 전북특별자치도 군산시 수송동에 위치한 한의원입니다. 미국 초음파사 APCA RMSK 자격을 보유한 양경욱 원장이 정밀한 근골격계 초음파 진단과 추나 치료, 사상체질 맞춤 한약, 다이어트·교통사고 후유증 진료를 제공합니다.
+
+## 기본 정보
+- 상호: 소생한의원
+- 원장: 양경욱 (원광대학교 한의과대학 졸업, 미국 초음파사 APCA RMSK 자격증 보유)
+- 주소: 전북특별자치도 군산시 수송북로 7, 기업은행 건물 4층 (수송동 802-16)
+- 전화: 063-467-7510
+- 네이버 예약: https://booking.naver.com/booking/13/bizes/918828
+
+## 진료 시간
+- 평일 (월~금): 09:30 - 19:00
+- 토요일: 09:30 - 13:00
+- 점심시간: 12:30 - 14:00 (점심시간에도 상담 예약 가능)
+- 휴진: 일요일 / 공휴일(변동 가능, 전화 문의 권장)
+
+## 주요 진료 분야
+- 초음파 정밀 진단 (근골격계 통증, 근육·인대·관절 손상)
+- 추나 요법 (거북목, 일자목, 디스크, 턱관절, 골반 불균형, 척추측만증)
+- 사상체질 맞춤 치료 및 한약 처방 (치료탕약, 녹용탕약, 치료환약)
+- 다이어트 프로그램 (인바디 검사 및 체질 맞춤 한약)
+- 교통사고 후유증 (성인 및 소아 야제증 포함)
+- 척추·신경계 질환 (디스크, 협착증, 좌골신경통, 오십견 등)
+
+## 주요 페이지
+- 홈페이지: https://sosaeng-clinic.vercel.app/
+- 진료 안내: https://sosaeng-clinic.vercel.app/services
+- 의료진 소개: https://sosaeng-clinic.vercel.app/doctors
+- 진료비 안내: https://sosaeng-clinic.vercel.app/fees
+- 제증명 안내 (비용 및 구비서류): https://sosaeng-clinic.vercel.app/certificates
+- 건강 칼럼: https://sosaeng-clinic.vercel.app/columns
+- 오시는 길: https://sosaeng-clinic.vercel.app/location
+- 사이트맵: https://sosaeng-clinic.vercel.app/sitemap.xml
+
+## 자가진단 도구
+- 사상체질 자가진단: https://sosaeng-clinic.vercel.app/sasang-diagnosis
+- 근골격계 정밀 분석: https://sosaeng-clinic.vercel.app/musculoskeletal-diagnosis
+- 다이어트 유형 진단: https://sosaeng-clinic.vercel.app/diet-diagnosis
+- 소아 성장 예측: https://sosaeng-clinic.vercel.app/growth-simulator
