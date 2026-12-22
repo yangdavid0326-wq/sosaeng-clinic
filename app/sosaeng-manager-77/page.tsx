@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, Pencil, Trash2, Home, LogOut, Users, CalendarDays, Calendar, BarChart2, Activity } from "lucide-react";
+import { Plus, Pencil, Trash2, Home, LogOut, Users, CalendarDays, Calendar, BarChart2, Activity, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
@@ -255,6 +255,11 @@ export default function AdminDashboard() {
                         <Link href="/">
                             <Button variant="outline" size="sm" className="gap-2">
                                 <Home className="h-4 w-4" /> 홈페이지
+                            </Button>
+                        </Link>
+                        <Link href="/sosaeng-manager-77/chat-stats">
+                            <Button variant="outline" size="sm" className="gap-2 border-blue-200 text-blue-600 hover:bg-blue-50">
+                                <MessageSquare className="h-4 w-4" /> 진료 도우미 통계
                             </Button>
                         </Link>
                     </div>

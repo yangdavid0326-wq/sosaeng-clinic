@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Menu, User, LogOut } from "lucide-react";
+import { Menu, User, LogOut, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
     Sheet,
@@ -75,14 +75,14 @@ export function MobileHeader() {
 
                 {/* 계정/로그인 버튼 - 우측 */}
                 {user ? (
-                    <Link href="/admin" className="flex items-center">
+                    <Link href="/sosaeng-manager-77" className="flex items-center">
                         <Button variant="ghost" size="sm" className="font-bold text-primary flex items-center gap-1">
-                            <User className="h-4 w-4" />
-                            관리
+                            <LayoutDashboard className="w-4 h-4 mr-2" />
+                            <span className="text-sm">관리자</span>
                         </Button>
                     </Link>
                 ) : (
-                    <Link href="/admin/login" className="flex items-center">
+                    <Link href="/sosaeng-manager-77/login" className="flex items-center">
                         <Button variant="ghost" size="sm" className="font-bold text-muted-foreground hover:text-primary transition-colors">
                             로그인
                         </Button>
@@ -121,6 +121,20 @@ export function MobileHeader() {
                                 className="text-xl font-medium transition-colors hover:text-primary"
                             >
                                 진료 안내
+                            </Link>
+                            <Link
+                                href="/fees"
+                                onClick={() => setIsMenuOpen(false)}
+                                className="text-xl font-medium transition-colors hover:text-primary"
+                            >
+                                진료비 안내
+                            </Link>
+                            <Link
+                                href="/certificates"
+                                onClick={() => setIsMenuOpen(false)}
+                                className="text-xl font-medium transition-colors hover:text-primary"
+                            >
+                                제증명 안내
                             </Link>
                             <Link
                                 href="/location"
@@ -208,7 +222,7 @@ export function MobileHeader() {
                         <div className="pt-6 mt-12 flex justify-end space-x-4 border-t border-gray-100">
                             {user ? (
                                 <>
-                                    <Link href="/admin" onClick={() => setIsMenuOpen(false)} className="text-xs text-gray-400 hover:text-gray-600">
+                                    <Link href="/sosaeng-manager-77" onClick={() => setIsMenuOpen(false)} className="text-xs text-gray-400 hover:text-gray-600">
                                         관리자 페이지
                                     </Link>
                                     <button onClick={handleLogout} className="text-xs text-gray-400 hover:text-gray-600">
@@ -217,7 +231,7 @@ export function MobileHeader() {
                                 </>
                             ) : (
                                 <Link
-                                    href="/admin/login"
+                                    href="/sosaeng-manager-77/login"
                                     onClick={() => setIsMenuOpen(false)}
                                     className="text-xs text-gray-400 hover:text-gray-600"
                                 >

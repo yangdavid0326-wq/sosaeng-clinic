@@ -2,6 +2,7 @@ import { OpenAIStream, StreamingTextResponse } from 'ai';
 import OpenAI from 'openai';
 import { buildClinicSystemPrompt } from '@/lib/chat/clinic-prompt';
 import { getRelevantColumnContext } from '@/lib/chat/column-search';
+import { saveChatLog, type ChatSource } from '@/lib/chat/chat-logger';
 
 // API 설정 배열 (우선순위 순서 - 실제 작동 확인된 모델)
 const API_CONFIGS = [
@@ -37,6 +38,11 @@ export async function POST(req: Request) {
     try {
         const body = await req.json();
         const rawMessages = body?.messages;
+        const sessionId =
+            typeof body?.sessionId === 'string' && body.sessionId.trim().length > 0
+                ? body.sessionId.trim()
+                : 'unknown';
+        const source: ChatSource = body?.source === 'mobile' ? 'mobile' : 'widget';
 
         if (!Array.isArray(rawMessages) || rawMessages.length === 0) {
             return new Response(
@@ -108,7 +114,18 @@ export async function POST(req: Request) {
                 });
 
                 console.log(`${config.name} API succeeded`);
-                const stream = OpenAIStream(response as any);
+                const stream = OpenAIStream(response as any, {
+                    onCompletion: async (completion: string) => {
+                        if (lastUserMessage) {
+                            await saveChatLog({
+                                sessionId,
+                                question: lastUserMessage.content,
+                                answerSummary: completion,
+                                source,
+                            });
+                        }
+                    },
+                });
                 return new StreamingTextResponse(stream);
             } catch (error: any) {
                 console.error(`${config.name} API failed:`, error?.status, error?.message);

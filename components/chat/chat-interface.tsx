@@ -1,18 +1,30 @@
 'use client'
 
+import { useEffect, useState } from "react";
 import { useChat } from 'ai/react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Send, Loader2, AlertCircle } from "lucide-react";
+import { getOrCreateChatSessionId } from "@/lib/chat/chat-logger";
 
 /**
  * AI 채팅 인터페이스
  * Vercel AI SDK의 useChat 훅 사용
  */
 export function ChatInterface() {
+    const [sessionId, setSessionId] = useState<string>('');
+
+    useEffect(() => {
+        setSessionId(getOrCreateChatSessionId());
+    }, []);
+
     const { messages, input, handleInputChange, handleSubmit, isLoading, error } = useChat({
         api: '/api/chat',
+        body: {
+            sessionId,
+            source: 'mobile',
+        },
     });
 
     const handleChatSubmit = (e: React.FormEvent<HTMLFormElement>) => {

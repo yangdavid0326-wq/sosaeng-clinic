@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 
 // 관리자 페이지는 방문자 기록에서 제외
-const EXCLUDED_PATHS = ['/admin', '/admin/login', '/admin/write', '/admin/faq']
+const EXCLUDED_PATHS = ['/sosaeng-manager-77', '/sosaeng-manager-77/login', '/sosaeng-manager-77/write', '/sosaeng-manager-77/faq']
 
 export default function VisitorTracker() {
     const pathname = usePathname()

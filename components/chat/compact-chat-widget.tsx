@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Send, Loader2, ChevronDown, ChevronUp, X, AlertCircle } from "lucide-react";
+import { getOrCreateChatSessionId } from "@/lib/chat/chat-logger";
 
 import Image from "next/image";
 
@@ -14,11 +15,20 @@ import Image from "next/image";
 export function CompactChatWidget() {
     const [isExpanded, setIsExpanded] = useState(false);
     const [isMinimized, setIsMinimized] = useState(false);
+    const [sessionId, setSessionId] = useState<string>('');
     const inputRef = useRef<HTMLInputElement>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
+    useEffect(() => {
+        setSessionId(getOrCreateChatSessionId());
+    }, []);
+
     const { messages, input, handleInputChange, handleSubmit, isLoading, error } = useChat({
         api: '/api/chat',
+        body: {
+            sessionId,
+            source: 'widget',
+        },
     });
 
     // 확장 시 입력창에 자동 포커스
