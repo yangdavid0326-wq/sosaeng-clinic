@@ -8,6 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getBlogPostingSchema, getFaqPageSchema } from "@/lib/schema-markup";
 import { extractColumnSeoMeta, stripHtmlToPlainText } from "@/lib/column-seo-meta";
+import { buildAutoKeywords, extractAutoFaqFromPlainText } from "@/lib/column-auto-format";
 import { ChevronLeft, Calendar, User } from "lucide-react";
 import { ColumnContent } from "@/components/column/column-content";
 
@@ -89,6 +90,15 @@ export default async function ColumnDetailPage({ params }: Props) {
     }
 
     const { body, meta: seoMeta } = extractColumnSeoMeta(post.content);
+    const isHtmlBody = /<[a-z][\s\S]*>/i.test(body);
+    const effectiveKeywords = buildAutoKeywords(post.category, seoMeta.keywords);
+    const effectiveFaqs =
+        seoMeta.faqs.length > 0
+            ? seoMeta.faqs
+            : isHtmlBody
+              ? []
+              : extractAutoFaqFromPlainText(body);
+
     const plainDescription =
         post.meta_description ||
         seoMeta.summary ||
@@ -99,11 +109,11 @@ export default async function ColumnDetailPage({ params }: Props) {
         slug: post.slug,
         description: plainDescription,
         imageUrl: post.thumbnail_url,
-        keywords: seoMeta.keywords,
+        keywords: effectiveKeywords,
         datePublished: post.created_at,
         dateModified: post.updated_at,
     });
-    const faqSchema = getFaqPageSchema(seoMeta.faqs);
+    const faqSchema = getFaqPageSchema(effectiveFaqs);
 
     return (
         <div className="min-h-screen bg-white pb-24">
@@ -161,7 +171,12 @@ export default async function ColumnDetailPage({ params }: Props) {
                     )}
 
                     {/* 본문 */}
-                    <ColumnContent content={body} meta={seoMeta} />
+                    <ColumnContent
+                        content={body}
+                        meta={seoMeta}
+                        fallbackSummary={post.meta_description}
+                        category={post.category}
+                    />
 
                     {/* 푸터 영역 (태그 등) */}
                     <div className="pt-10 border-t border-gray-100 flex justify-center">

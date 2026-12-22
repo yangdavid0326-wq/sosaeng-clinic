@@ -1,9 +1,16 @@
 import { HelpCircle, Sparkles } from "lucide-react";
 import { extractColumnSeoMeta, type ColumnSeoMeta } from "@/lib/column-seo-meta";
+import {
+    buildAutoKeywords,
+    extractAutoFaqFromPlainText,
+    parsePlainTextColumn,
+} from "@/lib/column-auto-format";
 
 interface ColumnContentProps {
     content: string | null | undefined;
     meta?: ColumnSeoMeta;
+    fallbackSummary?: string | null;
+    category?: string | null;
 }
 
 function sanitizeColumnHtml(html: string): string {
@@ -18,27 +25,42 @@ function sanitizeColumnHtml(html: string): string {
         .replace(/javascript\s*:/gi, "");
 }
 
-export function ColumnContent({ content, meta: providedMeta }: ColumnContentProps) {
+export function ColumnContent({
+    content,
+    meta: providedMeta,
+    fallbackSummary,
+    category,
+}: ColumnContentProps) {
     if (!content) {
         return null;
     }
 
     const extracted = extractColumnSeoMeta(content);
     const body = extracted.body;
-    const meta = providedMeta || extracted.meta;
+    const rawMeta = providedMeta || extracted.meta;
     const isHtml = /<[a-z][\s\S]*>/i.test(body);
+
+    const displaySummary = rawMeta.summary || fallbackSummary?.trim() || "";
+    const displayFaqs =
+        rawMeta.faqs.length > 0
+            ? rawMeta.faqs
+            : isHtml
+              ? []
+              : extractAutoFaqFromPlainText(body);
+    const displayKeywords = buildAutoKeywords(category, rawMeta.keywords);
+    const plainBlocks = isHtml ? [] : parsePlainTextColumn(body);
 
     return (
         <div className="space-y-10">
-            {/* 핵심 요약 (3줄 요약 / TL;DR) */}
-            {meta.summary && (
+            {/* 핵심 요약 (수동 입력값 우선, 없으면 기존 meta_description 자동 활용) */}
+            {displaySummary && (
                 <aside className="rounded-2xl border border-primary/20 bg-primary/5 p-6 space-y-2.5">
                     <div className="flex items-center gap-2 text-primary font-bold text-sm md:text-base">
                         <Sparkles className="h-4 w-4 shrink-0" />
                         <span>핵심 요약</span>
                     </div>
                     <p className="text-sm md:text-base text-gray-800 leading-relaxed whitespace-pre-line">
-                        {meta.summary}
+                        {displaySummary}
                     </p>
                 </aside>
             )}
@@ -55,24 +77,55 @@ export function ColumnContent({ content, meta: providedMeta }: ColumnContentProp
                     dangerouslySetInnerHTML={{ __html: sanitizeColumnHtml(body) }}
                 />
             ) : (
-                <div className="max-w-none text-gray-700 text-base md:text-lg leading-relaxed space-y-5 break-words">
-                    {body.split("\n").map((line: string, i: number) => (
-                        <p key={i} className={line.trim() === "" ? "h-4" : ""}>
-                            {line}
-                        </p>
-                    ))}
+                <div className="max-w-none text-gray-700 text-base md:text-lg leading-relaxed space-y-3 break-words">
+                    {plainBlocks.map((block, i) => {
+                        if (block.type === "spacer") {
+                            return <div key={i} className="h-2" />;
+                        }
+                        if (block.type === "h2") {
+                            return (
+                                <h2
+                                    key={i}
+                                    className="text-xl md:text-2xl font-black text-foreground pt-6 pb-1 leading-snug"
+                                >
+                                    {block.text}
+                                </h2>
+                            );
+                        }
+                        if (block.type === "h3") {
+                            return (
+                                <h3
+                                    key={i}
+                                    className="text-lg md:text-xl font-bold text-primary pt-4 pb-1 leading-snug"
+                                >
+                                    {block.text}
+                                </h3>
+                            );
+                        }
+                        if (block.type === "labeled") {
+                            return (
+                                <p key={i}>
+                                    <strong className="font-bold text-foreground">
+                                        {block.label}:
+                                    </strong>{" "}
+                                    {block.text}
+                                </p>
+                            );
+                        }
+                        return <p key={i}>{block.text}</p>;
+                    })}
                 </div>
             )}
 
             {/* 자주 묻는 질문 (FAQ) */}
-            {meta.faqs.length > 0 && (
+            {displayFaqs.length > 0 && (
                 <section className="space-y-4 pt-8 border-t border-gray-100">
                     <h2 className="text-2xl font-black text-foreground flex items-center gap-2.5">
                         <HelpCircle className="h-6 w-6 text-primary" />
                         자주 묻는 질문
                     </h2>
                     <div className="space-y-3">
-                        {meta.faqs.map((faq, idx) => (
+                        {displayFaqs.map((faq, idx) => (
                             <div
                                 key={idx}
                                 className="rounded-2xl border border-gray-200 bg-gray-50/70 p-5 space-y-2"
@@ -90,9 +143,9 @@ export function ColumnContent({ content, meta: providedMeta }: ColumnContentProp
             )}
 
             {/* 지역/증상 키워드 태그 */}
-            {meta.keywords.length > 0 && (
+            {displayKeywords.length > 0 && (
                 <div className="flex flex-wrap gap-2 pt-2">
-                    {meta.keywords.map((keyword) => (
+                    {displayKeywords.map((keyword) => (
                         <span
                             key={keyword}
                             className="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs md:text-sm font-medium"
