@@ -41,7 +41,7 @@ export default function UpdatePasswordPage() {
 
             setSuccess(true);
             setTimeout(() => {
-                router.push("/admin/login");
+                router.push("/sosaeng-manager-77/login");
             }, 2000);
         } catch (err: any) {
             setError(err.message || "비밀번호 변경에 실패했습니다.");

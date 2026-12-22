@@ -59,7 +59,7 @@ const getPageName = (path: string) => {
             try {
                 if (path.startsWith('/columns?category=')) return `건강 칼럼: ${decodeURIComponent(path.split('=')[1])}`;
                 if (path.startsWith('/post/')) return `건강 칼럼: "${decodeURIComponent(path.replace('/post/', ''))}"`;
-                if (path.startsWith('/admin')) return `관리자 페이지`;
+                if (path.startsWith('/sosaeng-manager-77')) return `관리자 페이지`;
                 return decodeURIComponent(path);
             } catch (e) {
                 return path;
@@ -90,7 +90,7 @@ export default function AdminDashboard() {
         async function checkUser() {
             const { data: { session } } = await supabase.auth.getSession();
             if (!session) {
-                router.push("/admin/login");
+                router.push("/sosaeng-manager-77/login");
             }
         }
 
@@ -203,7 +203,7 @@ export default function AdminDashboard() {
 
     const handleLogout = async () => {
         await supabase.auth.signOut();
-        router.push("/admin/login");
+        router.push("/sosaeng-manager-77/login");
     };
 
     const statCards = [
@@ -410,7 +410,7 @@ export default function AdminDashboard() {
                 {/* 게시글 관리 */}
                 <div className="flex justify-between items-center">
                     <p className="text-muted-foreground">건강 칼럼 게시글을 관리합니다.</p>
-                    <Link href="/admin/write">
+                    <Link href="/sosaeng-manager-77/write">
                         <Button className="gap-2">
                             <Plus className="h-4 w-4" /> 새 칼럼 작성
                         </Button>
@@ -448,7 +448,7 @@ export default function AdminDashboard() {
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                            <Link href={`/admin/write?id=${col.id}`}>
+                                            <Link href={`/sosaeng-manager-77/write?id=${col.id}`}>
                                                 <Button variant="outline" size="icon">
                                                     <Pencil className="h-4 w-4" />
                                                 </Button>

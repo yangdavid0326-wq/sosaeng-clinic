@@ -98,7 +98,7 @@ function WriteForm() {
         if (error) {
             alert("저장 중 오류가 발생했습니다: " + error.message);
         } else {
-            router.push("/admin");
+            router.push("/sosaeng-manager-77");
             router.refresh();
         }
         setLoading(false);
@@ -336,7 +336,7 @@ function WriteForm() {
                     </div>
 
                     <div className="flex justify-end gap-3 pt-4 border-t">
-                        <Link href="/admin">
+                        <Link href="/sosaeng-manager-77">
                             <Button type="button" variant="outline">취소</Button>
                         </Link>
                         <Button type="submit" disabled={loading} className="gap-2">
@@ -358,7 +358,7 @@ export default function WritePage() {
     return (
         <div className="min-h-screen bg-gray-50 p-6">
             <div className="max-w-4xl mx-auto space-y-6">
-                <Link href="/admin">
+                <Link href="/sosaeng-manager-77">
                     <Button variant="ghost" className="gap-2 pl-0 hover:bg-transparent -ml-2 mb-2">
                         <ChevronLeft className="h-4 w-4" /> 목록으로 돌아가기
                     </Button>

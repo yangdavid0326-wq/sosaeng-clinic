@@ -29,7 +29,7 @@ export default function AdminLoginPage() {
             if (error) throw error;
 
             // 관리자 대시보드로 강제 리다이렉트 (새로고침 포함)
-            window.location.href = "/admin";
+            window.location.href = "/sosaeng-manager-77";
         } catch (err: any) {
             setError(err.message || "로그인에 실패했습니다.");
         } finally {
