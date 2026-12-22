@@ -15,11 +15,7 @@ export async function middleware(req: NextRequest) {
     const protectedRoutes = [
         '/sosaeng-manager-77',
         '/reviews',
-        '/services',
-        '/diet-diagnosis',
-        '/sasang-diagnosis',
-        '/musculoskeletal-diagnosis',
-        '/growth-simulator'
+        '/services'
     ]
 
     const isProtected = protectedRoutes.some(route => pathname.startsWith(route))
@@ -61,10 +57,6 @@ export const config = {
     matcher: [
         '/sosaeng-manager-77/:path*',
         '/reviews/:path*',
-        '/services/:path*',
-        '/diet-diagnosis/:path*',
-        '/sasang-diagnosis/:path*',
-        '/musculoskeletal-diagnosis/:path*',
-        '/growth-simulator/:path*'
+        '/services/:path*'
     ]
 }
