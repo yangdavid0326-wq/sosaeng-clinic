@@ -8,6 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getBlogPostingSchema, getFaqPageSchema } from "@/lib/schema-markup";
 import { extractColumnSeoMeta, stripHtmlToPlainText } from "@/lib/column-seo-meta";
+import { getCachedColumnSeoMeta, mergeColumnSeoMeta } from "@/lib/column-seo-cache";
 import { buildAutoKeywords, extractAutoFaqFromPlainText } from "@/lib/column-auto-format";
 import { ChevronLeft, Calendar, User } from "lucide-react";
 import { ColumnContent } from "@/components/column/column-content";
@@ -89,7 +90,9 @@ export default async function ColumnDetailPage({ params }: Props) {
         notFound();
     }
 
-    const { body, meta: seoMeta } = extractColumnSeoMeta(post.content);
+    const { body, meta: manualMeta } = extractColumnSeoMeta(post.content);
+    const cachedMeta = getCachedColumnSeoMeta(post.slug);
+    const seoMeta = mergeColumnSeoMeta(manualMeta, cachedMeta);
     const isHtmlBody = /<[a-z][\s\S]*>/i.test(body);
     const effectiveKeywords = buildAutoKeywords(post.category, seoMeta.keywords);
     const effectiveFaqs =

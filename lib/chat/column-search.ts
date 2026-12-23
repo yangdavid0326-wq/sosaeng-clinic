@@ -1,4 +1,5 @@
 import { extractColumnSeoMeta, stripHtmlToPlainText } from "@/lib/column-seo-meta";
+import { getCachedColumnSeoMeta, mergeColumnSeoMeta } from "@/lib/column-seo-cache";
 
 export interface HealthColumnRecord {
     title: string;
@@ -119,7 +120,8 @@ export async function getRelevantColumnContext(userQuery: string): Promise<strin
     const asksRecentColumns = /칼럼|글|포스팅|최근|목록|올라온/.test(userQuery);
 
     const scored = columns.map((col) => {
-        const { body, meta } = extractColumnSeoMeta(col.content);
+        const { body, meta: manualMeta } = extractColumnSeoMeta(col.content);
+        const meta = mergeColumnSeoMeta(manualMeta, getCachedColumnSeoMeta(col.slug));
         const titleLower = (col.title || "").toLowerCase();
         const categoryLower = (col.category || "").toLowerCase();
         const descLower = `${col.meta_description || ""} ${meta.summary} ${meta.keywords.join(" ")}`.toLowerCase();
