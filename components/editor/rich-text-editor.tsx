@@ -1,8 +1,17 @@
 'use client'
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { EditorToolbar } from "./editor-toolbar";
 import { uploadEditorImage } from "@/lib/editor-image-upload";
+import {
+    applyBlockFormat,
+    applyHighlightColor,
+    applyInlineStyle,
+    applyTextColor,
+    captureEditorRange,
+    getActiveBlockTag,
+    type BlockTag,
+} from "@/lib/editor-format";
 
 interface RichTextEditorProps {
     value: string;
@@ -31,6 +40,11 @@ export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorP
     const lastHtmlRef = useRef<string>("");
     const savedRangeRef = useRef<Range | null>(null);
     const [isUploadingImage, setIsUploadingImage] = useState(false);
+    const [activeBlock, setActiveBlock] = useState<BlockTag>("P");
+
+    const syncActiveBlock = useCallback(() => {
+        setActiveBlock(getActiveBlockTag(editorRef.current));
+    }, []);
 
     useEffect(() => {
         const el = editorRef.current;
@@ -43,12 +57,46 @@ export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorP
         }
     }, [value]);
 
+    useEffect(() => {
+        const handleSelectionChange = () => {
+            const el = editorRef.current;
+            if (!el) return;
+            const range = captureEditorRange(el);
+            if (range) {
+                savedRangeRef.current = range;
+                setActiveBlock(getActiveBlockTag(el));
+            }
+        };
+
+        document.addEventListener("selectionchange", handleSelectionChange);
+        return () => {
+            document.removeEventListener("selectionchange", handleSelectionChange);
+        };
+    }, []);
+
     const emitChange = () => {
         const el = editorRef.current;
         if (!el) return;
         const html = el.innerHTML;
         lastHtmlRef.current = html;
         onChange(html);
+        syncActiveBlock();
+    };
+
+    const saveSelection = () => {
+        const range = captureEditorRange(editorRef.current);
+        if (range) {
+            savedRangeRef.current = range;
+        }
+    };
+
+    const handleFormatBlock = (tag: BlockTag) => {
+        const el = editorRef.current;
+        if (!el) return;
+        const nextBlock = applyBlockFormat(el, tag, savedRangeRef.current);
+        savedRangeRef.current = captureEditorRange(el);
+        setActiveBlock(nextBlock);
+        emitChange();
     };
 
     const handleCommand = (command: string, commandValue?: string) => {
@@ -56,53 +104,34 @@ export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorP
         if (!el) return;
         el.focus();
         document.execCommand(command, false, commandValue);
+        savedRangeRef.current = captureEditorRange(el);
         emitChange();
     };
 
     const handleApplyStyle = (styleProp: "fontSize" | "fontFamily", styleValue: string) => {
         const el = editorRef.current;
         if (!el) return;
-        el.focus();
-
-        const selection = window.getSelection();
-        if (!selection || selection.rangeCount === 0) return;
-
-        const range = selection.getRangeAt(0);
-        if (!el.contains(range.commonAncestorContainer)) return;
-
-        if (range.collapsed) {
-            // 선택 영역이 없으면 임시 마커가 있는 span으로 이후 타이핑 스타일 적용
-            const span = document.createElement("span");
-            span.style[styleProp] = styleValue;
-            span.innerHTML = "\u200B";
-            range.insertNode(span);
-            range.setStart(span.firstChild!, 1);
-            range.collapse(true);
-            selection.removeAllRanges();
-            selection.addRange(range);
+        if (applyInlineStyle(el, styleProp, styleValue, savedRangeRef.current)) {
+            savedRangeRef.current = captureEditorRange(el);
             emitChange();
-            return;
         }
-
-        // 선택된 텍스트에 인라인 스타일 적용
-        document.execCommand("fontName", false, "__SOSAENG_TMP__");
-        const fontTags = el.querySelectorAll('font[face="__SOSAENG_TMP__"]');
-        fontTags.forEach((tag) => {
-            const span = document.createElement("span");
-            span.style[styleProp] = styleValue;
-            span.innerHTML = tag.innerHTML;
-            tag.replaceWith(span);
-        });
-        emitChange();
     };
 
-    const saveSelection = () => {
+    const handleTextColor = (color: string) => {
         const el = editorRef.current;
-        const selection = window.getSelection();
-        if (!el || !selection || selection.rangeCount === 0) return;
-        const range = selection.getRangeAt(0);
-        if (el.contains(range.commonAncestorContainer)) {
-            savedRangeRef.current = range.cloneRange();
+        if (!el) return;
+        if (applyTextColor(el, color, savedRangeRef.current)) {
+            savedRangeRef.current = captureEditorRange(el);
+            emitChange();
+        }
+    };
+
+    const handleHighlight = (color: string) => {
+        const el = editorRef.current;
+        if (!el) return;
+        if (applyHighlightColor(el, color, savedRangeRef.current)) {
+            savedRangeRef.current = captureEditorRange(el);
+            emitChange();
         }
     };
 
@@ -181,9 +210,13 @@ export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorP
     return (
         <div className="rounded-lg border border-input bg-white overflow-hidden focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-1">
             <EditorToolbar
+                activeBlock={activeBlock}
+                onFormatBlock={handleFormatBlock}
                 onCommand={handleCommand}
                 onApplyStyle={handleApplyStyle}
-                onBeforeImageOpen={saveSelection}
+                onTextColor={handleTextColor}
+                onHighlight={handleHighlight}
+                onSaveSelection={saveSelection}
                 onImageSelect={(file) => void handleImageUpload(file)}
                 isUploadingImage={isUploadingImage}
             />
@@ -192,6 +225,9 @@ export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorP
                 contentEditable
                 suppressContentEditableWarning
                 onInput={emitChange}
+                onKeyUp={syncActiveBlock}
+                onMouseUp={syncActiveBlock}
+                onFocus={syncActiveBlock}
                 onPaste={handlePaste}
                 onDrop={handleDrop}
                 data-placeholder={
@@ -200,8 +236,8 @@ export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorP
                 }
                 className="min-h-[380px] max-h-[700px] overflow-y-auto p-5 text-base leading-relaxed text-gray-800 outline-none
                     [&:empty]:before:content-[attr(data-placeholder)] [&:empty]:before:text-gray-400 [&:empty]:before:pointer-events-none
-                    [&_h2]:text-2xl [&_h2]:font-black [&_h2]:text-foreground [&_h2]:mt-6 [&_h2]:mb-3
-                    [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-foreground [&_h3]:mt-5 [&_h3]:mb-2
+                    [&_h2]:text-2xl [&_h2]:font-black [&_h2]:text-foreground [&_h2]:mt-6 [&_h2]:mb-3 [&_h2_*]:font-black
+                    [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-foreground [&_h3]:mt-5 [&_h3]:mb-2 [&_h3_*]:font-bold
                     [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-2
                     [&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-xl [&_img]:my-4 [&_img]:mx-auto [&_img]:block"
             />
