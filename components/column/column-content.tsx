@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { HelpCircle, Sparkles } from "lucide-react";
 import { extractColumnSeoMeta, type ColumnSeoMeta } from "@/lib/column-seo-meta";
 import {
@@ -5,12 +6,18 @@ import {
     extractAutoFaqFromPlainText,
     parsePlainTextColumn,
 } from "@/lib/column-auto-format";
+import {
+    applyHighlightsToHtml,
+    shouldHighlightLabel,
+    splitTextWithHighlights,
+} from "@/lib/column-auto-highlight";
 
 interface ColumnContentProps {
     content: string | null | undefined;
     meta?: ColumnSeoMeta;
     fallbackSummary?: string | null;
     category?: string | null;
+    highlights?: string[];
 }
 
 function sanitizeColumnHtml(html: string): string {
@@ -30,6 +37,7 @@ export function ColumnContent({
     meta: providedMeta,
     fallbackSummary,
     category,
+    highlights = [],
 }: ColumnContentProps) {
     if (!content) {
         return null;
@@ -49,6 +57,29 @@ export function ColumnContent({
               : extractAutoFaqFromPlainText(body);
     const displayKeywords = buildAutoKeywords(category, rawMeta.keywords);
     const plainBlocks = isHtml ? [] : parsePlainTextColumn(body);
+    const renderedHtml = isHtml
+        ? applyHighlightsToHtml(sanitizeColumnHtml(body), highlights)
+        : "";
+    const usedPlainHighlights = new Set<string>();
+
+    const renderHighlightedText = (text: string) => {
+        const segments = splitTextWithHighlights(text, highlights, usedPlainHighlights);
+        if (segments.length === 1 && !segments[0].highlighted) {
+            return text;
+        }
+        return segments.map((seg, idx) =>
+            seg.highlighted ? (
+                <mark
+                    key={idx}
+                    className="bg-[#fef08a] text-inherit rounded-[2px] px-0.5 box-decoration-clone"
+                >
+                    {seg.text}
+                </mark>
+            ) : (
+                <Fragment key={idx}>{seg.text}</Fragment>
+            )
+        );
+    };
 
     return (
         <div className="space-y-10">
@@ -74,7 +105,7 @@ export function ColumnContent({
                         [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-3
                         [&_li]:mb-1.5 [&_strong]:font-bold [&_b]:font-bold [&_em]:italic [&_i]:italic [&_u]:underline
                         [&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-2xl [&_img]:my-6 [&_img]:mx-auto [&_img]:block [&_img]:shadow-md"
-                    dangerouslySetInnerHTML={{ __html: sanitizeColumnHtml(body) }}
+                    dangerouslySetInnerHTML={{ __html: renderedHtml }}
                 />
             ) : (
                 <div className="max-w-none text-gray-700 text-base md:text-lg leading-relaxed space-y-3 break-words">
@@ -103,16 +134,28 @@ export function ColumnContent({
                             );
                         }
                         if (block.type === "labeled") {
+                            const highlightLabel = shouldHighlightLabel(
+                                block.label,
+                                highlights,
+                                usedPlainHighlights
+                            );
                             return (
                                 <p key={i}>
                                     <strong className="font-bold text-foreground">
-                                        {block.label}:
+                                        {highlightLabel ? (
+                                            <mark className="bg-[#fef08a] text-inherit rounded-[2px] px-0.5 box-decoration-clone">
+                                                {block.label}
+                                            </mark>
+                                        ) : (
+                                            block.label
+                                        )}
+                                        :
                                     </strong>{" "}
-                                    {block.text}
+                                    {renderHighlightedText(block.text)}
                                 </p>
                             );
                         }
-                        return <p key={i}>{block.text}</p>;
+                        return <p key={i}>{renderHighlightedText(block.text)}</p>;
                     })}
                 </div>
             )}
