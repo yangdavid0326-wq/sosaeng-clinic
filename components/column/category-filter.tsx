@@ -1,7 +1,7 @@
 'use client'
 
 interface CategoryFilterProps {
-    categories: string[];
+    categories: readonly string[];
     selectedCategory: string;
     onSelectCategory: (category: string) => void;
 }

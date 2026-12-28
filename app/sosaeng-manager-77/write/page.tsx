@@ -18,8 +18,7 @@ import {
     extractColumnSeoMeta,
     type ColumnSeoMeta,
 } from "@/lib/column-seo-meta";
-
-const CATEGORIES = ["초음파 진단", "사상체질", "다이어트", "추나 요법", "교통사고", "한약"];
+import { COLUMN_CATEGORIES } from "@/lib/column-categories";
 
 function WriteForm() {
     const router = useRouter();
@@ -33,7 +32,7 @@ function WriteForm() {
     const [formData, setFormData] = useState({
         title: "",
         slug: "",
-        category: CATEGORIES[0],
+        category: COLUMN_CATEGORIES[0] as string,
         thumbnail_url: "",
         image_alt: "",
         content: "",
@@ -221,7 +220,7 @@ function WriteForm() {
                             value={formData.category}
                             onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                         >
-                            {CATEGORIES.map((cat) => (
+                            {COLUMN_CATEGORIES.map((cat) => (
                                 <option key={cat} value={cat}>
                                     {cat}
                                 </option>

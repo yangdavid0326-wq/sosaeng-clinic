@@ -13,6 +13,7 @@ import {
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import { COLUMN_CATEGORIES } from "@/lib/column-categories";
 
 export function MobileHeader() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -160,7 +161,7 @@ export function MobileHeader() {
                                         >
                                             전체
                                         </Link>
-                                        {["초음파 진단", "사상체질", "다이어트", "추나 요법", "교통사고", "한약"].map((category) => (
+                                        {COLUMN_CATEGORIES.map((category) => (
                                             <Link
                                                 key={category}
                                                 href={`/columns?category=${encodeURIComponent(category)}`}

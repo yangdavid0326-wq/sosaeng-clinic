@@ -6,8 +6,7 @@ import { ColumnCard } from "./column-card";
 import { CategoryFilter } from "./category-filter";
 
 import { useRouter } from "next/navigation";
-
-const CATEGORIES = ["초음파 진단", "사상체질", "다이어트", "추나 요법", "교통사고", "한약"];
+import { COLUMN_CATEGORIES } from "@/lib/column-categories";
 
 export function ColumnSection() {
     const [columns, setColumns] = useState<any[]>([]);
@@ -56,7 +55,7 @@ export function ColumnSection() {
             </div>
 
             <CategoryFilter
-                categories={CATEGORIES}
+                categories={COLUMN_CATEGORIES}
                 selectedCategory="전체"
                 onSelectCategory={handleCategorySelect}
             />
